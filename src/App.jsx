@@ -45,16 +45,42 @@ const S = {
   cardTitle: { fontSize:14,fontWeight:500,margin:"0 0 16px",color:"var(--color-text-primary)" },
   grid2: { display:"grid",gridTemplateColumns:"1fr 1fr",gap:12 },
   grid3: { display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12 },
-  label: { display:"block",fontSize:12,fontWeight:500,color:"var(--color-text-secondary)",marginBottom:5 },
-  input: { width:"100%",boxSizing:"border-box" },
-  select: { width:"100%",boxSizing:"border-box" },
-  btn: (v="primary") => ({ padding:"9px 18px",borderRadius:8,border:v==="primary"?"none":"0.5px solid var(--color-border-secondary)",background:v==="primary"?"#1D9E75":"transparent",color:v==="primary"?"#fff":"var(--color-text-primary)",fontWeight:500,fontSize:13,cursor:"pointer" }),
-  badge: (c="green") => { const m={green:{bg:"#E1F5EE",c:"#085041"},amber:{bg:"#FAEEDA",c:"#633806"},blue:{bg:"#E6F1FB",c:"#042C53"},teal:{bg:"#E1F5EE",c:"#04342C"},gray:{bg:"var(--color-background-secondary)",c:"var(--color-text-secondary)"},red:{bg:"#FCEBEB",c:"#501313"},purple:{bg:"#EEEDFE",c:"#26215C"}}; const x=m[c]||m.gray; return {display:"inline-block",fontSize:11,fontWeight:500,padding:"3px 9px",borderRadius:20,background:x.bg,color:x.c}; },
-  alert: (t="success") => ({ padding:"12px 16px",borderRadius:8,fontSize:13,background:t==="success"?"#E1F5EE":t==="error"?"#FCEBEB":"#FAEEDA",color:t==="success"?"#04342C":t==="error"?"#501313":"#412402",border:`0.5px solid ${t==="success"?"#5DCAA5":t==="error"?"#F09595":"#FAC775"}` }),
-  metric: { background:"var(--color-background-secondary)",borderRadius:8,padding:"14px 16px" },
+  label: { display:"block",fontSize:12,fontWeight:500,color:"var(--color-text-secondary)",marginBottom:6 },
+  input: { width:"100%",boxSizing:"border-box",padding:"10px 12px",borderRadius:"8px",border:"1px solid var(--color-border-tertiary)",background:"var(--color-background-primary)",color:"var(--color-text-primary)",fontSize:"14px",outline:"none",transition:"border-color 0.2s", "&:focus": { borderColor:"#1D9E75" } },
+  select: { width:"100%",boxSizing:"border-box",padding:"10px 12px",borderRadius:"8px",border:"1px solid var(--color-border-tertiary)",background:"var(--color-background-primary)",color:"var(--color-text-primary)",fontSize:"14px",outline:"none",cursor:"pointer",transition:"border-color 0.2s", "&:focus": { borderColor:"#1D9E75" } },
+  btn: (v="primary") => ({ padding:"10px 20px",borderRadius:"8px",border:v==="primary"?"none":"1px solid var(--color-border-tertiary)",background:v==="primary"?"#1D9E75":"transparent",color:v==="primary"?"#fff":"var(--color-text-primary)",fontWeight:500,fontSize:"14px",cursor:"pointer",transition:"all 0.2s", "&:hover": { opacity: 0.9 } }),
+  badge: (c="green") => { const m={green:{bg:"#E1F5EE",c:"#085041"},amber:{bg:"#FAEEDA",c:"#633806"},blue:{bg:"#E6F1FB",c:"#042C53"},teal:{bg:"#E1F5EE",c:"#04342C"},gray:{bg:"var(--color-background-secondary)",c:"var(--color-text-secondary)"},red:{bg:"#FCEBEB",c:"#501313"},purple:{bg:"#EEEDFE",c:"#26215C"}}; const x=m[c]||m.gray; return {display:"inline-block",fontSize:11,fontWeight:500,padding:"4px 10px",borderRadius:"12px",background:x.bg,color:x.c}; },
+  alert: (t="success") => ({ padding:"12px 16px",borderRadius:"10px",fontSize:"13px",background:t==="success"?"#E1F5EE":t==="error"?"#FCEBEB":"#FAEEDA",color:t==="success"?"#04342C":t==="error"?"#501313":"#412402",border:`1px solid ${t==="success"?"#5DCAA5":t==="error"?"#F09595":"#FAC775"}` }),
+  metric: { background:"var(--color-background-secondary)",borderRadius:"10px",padding:"16px 18px" },
   divider: { border:"none",borderTop:"0.5px solid var(--color-border-tertiary)",margin:"14px 0" },
   txDot: (type) => { const m={BATCH_REGISTERED:"#1D9E75",OWNERSHIP_TRANSFERRED:"#BA7517",SHIPMENT_LOGGED:"#378ADD",DELIVERY_CONFIRMED:"#0F6E56",PARTICIPANT_REGISTERED:"#534AB7"}; return {width:8,height:8,borderRadius:"50%",marginTop:6,flexShrink:0,background:m[type]||"#888780"}; },
+  userCard: { background:"var(--color-background-secondary)",borderRadius:"10px",padding:"16px",margin:"16px 20px 0" },
+  userCardHeader: { display:"flex",alignItems:"center",gap:"12px",marginBottom:"10px" },
+  userAvatar: { width:"40px",height:"40px",borderRadius:"10px",background:"#E1F5EE",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"18px",color:"#0F6E56",fontWeight:"600" },
+  userInfoText: { margin:"0",color:"var(--color-text-primary)",fontSize:"14px",fontWeight:"500" },
+  userInfoSub: { margin:"2px 0 0 0",color:"var(--color-text-secondary)",fontSize:"11px" },
 };
+
+function roleColor(role) {
+  const colors = {
+    [Role.Admin]: "teal",
+    [Role.Farmer]: "green",
+    [Role.Trader]: "amber",
+    [Role.Transporter]: "blue",
+    [Role.Vendor]: "purple",
+  };
+  return colors[role] || "gray";
+}
+
+function statusColor(status) {
+  const colors = {
+    [BatchStatus.Registered]: "green",
+    [BatchStatus.TransferredToTrader]: "amber",
+    [BatchStatus.InTransit]: "blue",
+    [BatchStatus.Delivered]: "teal",
+  };
+  return colors[status] || "gray";
+}
 
 function InfoRow({label,value,mono}) {
   return (
@@ -207,6 +233,24 @@ export default function App() {
           {navItems.slice(6).map(n=>(
             <button key={n.id} style={S.navBtn(page===n.id)} onClick={()=>setPage(n.id)}><i className={`ti ${n.icon}`} style={{fontSize:16}} aria-hidden/>{n.label}</button>
           ))}
+
+          {participant && (
+            <div style={S.userCard}>
+              <div style={S.userCardHeader}>
+                <div style={S.userAvatar}>{(participant.fullName || "?")[0]}</div>
+                <div>
+                  <p style={S.userInfoText}>{participant.fullName || shortAddr(account)}</p>
+                  <p style={S.userInfoSub}>{ROLE_NAMES[participant.role]}</p>
+                </div>
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
+                {participant.organization && <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:"11px",color:"var(--color-text-tertiary)"}}>Organization</span><span style={{fontSize:"11px",color:"var(--color-text-primary)"}}>{participant.organization}</span></div>}
+                {participant.barangay && <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:"11px",color:"var(--color-text-tertiary)"}}>Barangay</span><span style={{fontSize:"11px",color:"var(--color-text-primary)"}}>{participant.barangay}</span></div>}
+                {participant.municipality && <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:"11px",color:"var(--color-text-tertiary)"}}>Municipality</span><span style={{fontSize:"11px",color:"var(--color-text-primary)"}}>{participant.municipality}</span></div>}
+                <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:"11px",color:"var(--color-text-tertiary)"}}>Status</span><span style={{...S.badge(participant.isActive?"green":"red"),fontSize:"10px"}}>{participant.isActive?"Active":"Inactive"}</span></div>
+              </div>
+            </div>
+          )}
 
           <div style={{marginTop:"auto",padding:"16px 20px 0",borderTop:"0.5px solid var(--color-border-tertiary)"}}>
             <p style={{fontSize:11,color:"var(--color-text-tertiary)",margin:0}}>Batches on chain: {batches.length}</p>
@@ -800,6 +844,4 @@ function AuditPage({chain, batches}) {
   );
 }
 
-// ── Color helpers ──────────────────────────────────────────────
-function statusColor(s) { return {0:"green",1:"amber",2:"blue",3:"teal"}[s]||"gray"; }
-function roleColor(r)   { return {1:"teal",2:"green",3:"amber",4:"blue",5:"gray"}[r]||"gray"; }
+

@@ -4,6 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MushChain PH</title>
+    <style>
+      :root {
+        --color-background-primary: #ffffff;
+        --color-background-secondary: #f8faf9;
+        --color-background-tertiary: #f0f6f3;
+        --color-text-primary: #04342c;
+        --color-text-secondary: #4a6b62;
+        --color-text-tertiary: #8aa89e;
+        --color-border-primary: #dceee7;
+        --color-border-secondary: #b8ddd0;
+        --color-border-tertiary: #dceee7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--color-background-tertiary);
+      }
+
+      input:focus, select:focus {
+        border-color: #1D9E75 !important;
+        box-shadow: 0 0 0 2px rgba(29, 158, 117, 0.1);
+      }
+    </style>
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
   </head>
   <body>
     <div id="root"></div>
